@@ -9,7 +9,25 @@ Programa pequeno para Windows que fica na bandeja e permite ao sistema (Livre Co
 
 Cada trabalho vai para o spooler do Windows como dado cru (RAW), então a impressora corta ao fim de cada comprovante.
 
-## Instalar em um computador
+## Instalador (recomendado)
+
+O arquivo `installer\Output\LivrePrintAgent-Setup-<versão>.exe` instala o agente sem pedir administrador, em `%LOCALAPPDATA%\Programs\LivrePrintAgent`:
+
+- cria o atalho no menu Iniciar (e, se marcado, na área de trabalho) e já configura para **iniciar com o Windows**;
+- atualizar é só rodar o instalador de uma versão mais nova por cima: ele fecha o agente, troca o programa e **mantém o `agent.config.json`** que já existe;
+- desinstalar (Configurações do Windows > Aplicativos) fecha o agente e remove o programa e o início automático. Os logs em `%LOCALAPPDATA%\LivrePrintAgent` ficam.
+
+**Gerar o instalador** (no Windows, com o SDK do .NET 8 e o [Inno Setup 6](https://jrsoftware.org/isdl.php) instalados):
+
+```
+.\installer\build-installer.ps1
+```
+
+O script publica o agente na pasta `publish` e compila `installer\LivrePrintAgent.iss`. A versão sai do `<Version>` do `LivrePrintAgent.csproj` (ou passe `-Version 1.1.0`). Para só recompilar o instalador com o `publish` que já existe, abra o `.iss` no Inno Setup Compiler.
+
+O instalador também não é assinado (aviso do SmartScreen na primeira execução, igual ao executável).
+
+## Instalar em um computador (manual, sem instalador)
 
 1. Copie a pasta `publish` para o computador, por exemplo `C:\LivrePrintAgent` (precisa do `LivrePrintAgent.exe` e do `agent.config.json`).
 2. O endereço de produção (`https://livrecore.livreeleve.net`) **já vem liberado dentro do programa**: não precisa editar nada para ele. Se for usar o sistema por outro endereço, adicione-o em **allowedOrigins** no `agent.config.json`, exatamente como aparece no navegador (a barra no fim é ignorada). Vários endereços são permitidos.
