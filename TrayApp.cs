@@ -32,7 +32,7 @@ public sealed class TrayApp : ApplicationContext
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_autoStart);
         menu.Items.Add("Abrir pasta de logs", null, (_, _) => Open(Log.Directory));
-        menu.Items.Add("Abrir configuração (agent.config.json)", null, (_, _) => Open(AgentConfig.ConfigPath));
+        menu.Items.Add("Abrir configuração", null, (_, _) => Open(AgentConfig.ConfigPath));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Atualizar", null, async (_, _) => await UpdateAsync());
         menu.Items.Add("Sobre", null, (_, _) => ShowAbout());
