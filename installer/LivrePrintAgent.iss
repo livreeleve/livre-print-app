@@ -4,7 +4,7 @@
 ; depois de rodar o "dotnet publish" (veja o README).
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 #define AppName "Livre Print Agent"
 #define AppExe "LivrePrintAgent.exe"
