@@ -77,7 +77,6 @@ public static class RawPrinter
 
         var buffer = IntPtr.Zero;
         var docStarted = false;
-        var pageStarted = false;
 
         try
         {
@@ -89,24 +88,24 @@ public static class RawPrinter
             }
             docStarted = true;
 
-            if (!StartPagePrinter(printer))
-            {
-                throw new InvalidOperationException($"A impressora recusou a página (erro {Marshal.GetLastWin32Error()}).");
-            }
-            pageStarted = true;
+            // Em blocos menores, para drivers que não lidam bem com um único envio grande.
+            const int chunkSize = 4096;
+            buffer = Marshal.AllocCoTaskMem(chunkSize);
 
-            buffer = Marshal.AllocCoTaskMem(data.Length);
-            Marshal.Copy(data, 0, buffer, data.Length);
-
-            if (!WritePrinter(printer, buffer, data.Length, out var written) || written != data.Length)
+            for (var offset = 0; offset < data.Length; offset += chunkSize)
             {
-                throw new InvalidOperationException($"Falha ao enviar os dados para a impressora (erro {Marshal.GetLastWin32Error()}).");
+                var count = Math.Min(chunkSize, data.Length - offset);
+                Marshal.Copy(data, offset, buffer, count);
+
+                if (!WritePrinter(printer, buffer, count, out var written) || written != count)
+                {
+                    throw new InvalidOperationException($"Falha ao enviar os dados para a impressora (erro {Marshal.GetLastWin32Error()}).");
+                }
             }
         }
         finally
         {
             if (buffer != IntPtr.Zero) Marshal.FreeCoTaskMem(buffer);
-            if (pageStarted) EndPagePrinter(printer);
             if (docStarted) EndDocPrinter(printer);
             ClosePrinter(printer);
         }
