@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>LivrePrintAgent</AssemblyName>
     <RootNamespace>LivrePrintAgent</RootNamespace>
-    <Version>1.2.1</Version>
+    <Version>1.2.2</Version>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <!-- Permite compilar/publicar a partir do Linux ou do Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
