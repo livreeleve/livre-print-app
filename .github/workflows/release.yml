@@ -1,0 +1,63 @@
+name: Publicar versão
+
+# Publica uma release sozinha: a cada push na main, lê o <Version> do LivrePrintAgent.csproj e, se ainda não existir
+# a tag v<versão>, compila o .exe e cria a release com ele anexado (é de onde o botão "Atualizar" do agente baixa).
+# Para lançar uma versão nova: aumente o <Version>, faça commit e push.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.cs'
+      - 'LivrePrintAgent.csproj'
+      - 'app.ico'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ler a versão
+        id: version
+        run: |
+          VERSION=$(grep -oPm1 '(?<=<Version>)[0-9]+\.[0-9]+\.[0-9]+(?=</Version>)' LivrePrintAgent.csproj)
+          if [ -z "$VERSION" ]; then echo "Versão não encontrada no .csproj" >&2; exit 1; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verificar se a release já existe
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "A release v${{ steps.version.outputs.version }} já existe; nada a fazer."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.exists.outputs.exists == 'false'
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Compilar o executável
+        if: steps.exists.outputs.exists == 'false'
+        run: >
+          dotnet publish LivrePrintAgent.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:Version=${{ steps.version.outputs.version }} -o out
+
+      - name: Criar a release
+        if: steps.exists.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" out/LivrePrintAgent.exe \
+            --target "${{ github.sha }}" \
+            --title "${{ steps.version.outputs.version }}" \
+            --generate-notes
