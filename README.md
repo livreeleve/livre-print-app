@@ -22,7 +22,9 @@ Se o repositório for **privado**, coloque um token de leitura (permissão de le
 
 ## Instalar em um computador
 
-1. Copie a pasta `publish` para o computador, por exemplo `C:\LivrePrintAgent` (precisa do `LivrePrintAgent.exe` e do `agent.config.json`).
+O `.exe` mais novo fica nas releases do GitHub (não vai mais no repositório). Link direto: https://github.com/livreeleve/livre-print-app/releases/latest/download/LivrePrintAgent.exe
+
+1. Baixe o `LivrePrintAgent.exe` (link acima) e coloque numa pasta do computador, por exemplo `C:\LivrePrintAgent`, junto com o `agent.config.json`, por exemplo `C:\LivrePrintAgent` (precisa do `LivrePrintAgent.exe` e do `agent.config.json`).
 2. O endereço de produção (`https://livrecore.livreeleve.net`) **já vem liberado dentro do programa**: não precisa editar nada para ele. Se for usar o sistema por outro endereço, adicione-o em **allowedOrigins** no `agent.config.json`, exatamente como aparece no navegador (a barra no fim é ignorada). Vários endereços são permitidos.
 3. Execute `LivrePrintAgent.exe`. Aparece o ícone da impressora na bandeja do Windows (o mesmo ícone do arquivo). Na primeira execução ele já configura para **iniciar com o Windows** (dá para desativar no menu do ícone).
 4. No sistema: Faturamentos > menu de ações (...) > **Configurar impressoras**. O quadro de conexão deve mostrar o agente conectado; escolha a impressora da coleta e a da MiniDanfe.
