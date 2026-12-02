@@ -47,11 +47,17 @@ public static class GdiPrinter
             graphics.PixelOffsetMode = PixelOffsetMode.Half;
             graphics.SmoothingMode = SmoothingMode.None;
 
-            // O ponto (0,0) do desenho fica na área imprimível; desconta a margem fixa para centralizar no papel.
-            var x = (paperWidth - drawWidth) / 2f - e.PageSettings.HardMarginX;
-            var y = -e.PageSettings.HardMarginY;
+            // O ponto (0,0) do desenho é o canto da área imprimível (que o driver define, e pode ser menor ou
+            // diferente da bobina). Centraliza nela e, se o conteúdo for maior, reduz para caber (senão corta).
+            var area = e.PageSettings.PrintableArea;
+            var areaWidth = area.Width > 0 ? area.Width : paperWidth;
+            var width = Math.Min(drawWidth, areaWidth);
+            var heightScaled = width * bitmap.Height / bitmap.Width;
+            var x = (areaWidth - width) / 2f;
 
-            graphics.DrawImage(bitmap, new RectangleF(x, y, drawWidth, drawHeight));
+            Log.Info($"Área do driver: papel {e.PageBounds.Width}x{e.PageBounds.Height}, imprimível {area.Width}x{area.Height} (1/100 pol.), imagem {width:0}x{heightScaled:0}, x={x:0}");
+
+            graphics.DrawImage(bitmap, new RectangleF(x, 0, width, heightScaled));
             e.HasMorePages = false;
         };
 

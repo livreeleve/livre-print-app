@@ -14,6 +14,12 @@ public sealed class AgentConfig
     public int Port { get; set; } = 9777;
     public List<string> AllowedOrigins { get; set; } = new();
 
+    /// <summary>Repositório do GitHub (dono/nome) cujas releases trazem as novas versões do agente.</summary>
+    public string UpdateRepository { get; set; } = "livreeleve/livre-print-app";
+
+    /// <summary>Token de leitura do GitHub; só é preciso se o repositório for privado.</summary>
+    public string? UpdateToken { get; set; }
+
     public static string ConfigPath => Path.Combine(AppContext.BaseDirectory, "agent.config.json");
 
     public static AgentConfig Load()

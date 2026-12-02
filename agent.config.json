@@ -1,5 +1,6 @@
 {
   "port": 9777,
+  "updateRepository": "livreeleve/livre-print-app",
   "allowedOrigins": [
     "https://livrecore.livreeleve.net",
     "http://localhost:5173",

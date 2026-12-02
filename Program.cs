@@ -22,6 +22,7 @@ if (!isFirstInstance)
 }
 
 ApplicationConfiguration.Initialize();
+Updater.CleanupOldFiles();
 
 var config = AgentConfig.Load();
 var isFirstRun = !File.Exists(Path.Combine(Log.Directory, "agent.log"));
@@ -70,7 +71,7 @@ if (isFirstRun)
     TrayApp.SetAutoStart(true);
 }
 
-var tray = new TrayApp(config.Port, () => app.StopAsync().GetAwaiter().GetResult());
+var tray = new TrayApp(config, () => app.StopAsync().GetAwaiter().GetResult());
 if (isFirstRun)
 {
     tray.ShowFirstRunNotice(config.Port);

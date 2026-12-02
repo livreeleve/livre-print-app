@@ -9,6 +9,17 @@ Programa pequeno para Windows que fica na bandeja e permite ao sistema (Livre Co
 
 A MiniDanfe vai para o spooler do Windows como dado cru (RAW). A coleta vai como imagem pelo driver da impressora (rota `/print/image`, o mesmo caminho gráfico do navegador), então a impressora corta ao fim de cada comprovante.
 
+## Atualizar e Sobre
+
+No menu do ícone da bandeja:
+
+- **Atualizar** consulta a última release do GitHub (`updateRepository` em `agent.config.json`, por padrão `livreeleve/livre-print-app`). Se houver versão maior que a instalada, pergunta e, ao confirmar, baixa o `LivrePrintAgent.exe` anexado à release, troca o programa e reabre o agente. O `agent.config.json` é mantido.
+- **Sobre** mostra a versão, quem desenvolve, o repositório, a porta e os caminhos de configuração e logs.
+
+**Publicar uma versão nova:** aumente o `<Version>` no `LivrePrintAgent.csproj`, gere o `.exe` (`dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish`) e crie no GitHub uma release com a tag `v<versão>` (ex.: `v1.2.0`) anexando o `publish\LivrePrintAgent.exe`. A pasta onde o agente está instalado precisa permitir gravação.
+
+Se o repositório for **privado**, coloque um token de leitura (permissão de leitura de conteúdo) em `updateToken` no `agent.config.json` de cada computador.
+
 ## Instalar em um computador
 
 1. Copie a pasta `publish` para o computador, por exemplo `C:\LivrePrintAgent` (precisa do `LivrePrintAgent.exe` e do `agent.config.json`).

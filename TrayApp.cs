@@ -13,27 +13,36 @@ public sealed class TrayApp : ApplicationContext
     private readonly NotifyIcon _icon;
     private readonly ToolStripMenuItem _autoStart;
     private readonly Action _stopServer;
+    private readonly AgentConfig _config;
+    private readonly Icon _appIcon;
+    private bool _updating;
 
-    public TrayApp(int port, Action stopServer)
+    public TrayApp(AgentConfig config, Action stopServer)
     {
+        var port = config.Port;
+        _config = config;
         _stopServer = stopServer;
+        _appIcon = LoadIcon();
 
         _autoStart = new ToolStripMenuItem("Iniciar com o Windows") { CheckOnClick = true, Checked = IsAutoStartEnabled() };
         _autoStart.CheckedChanged += (_, _) => SetAutoStart(_autoStart.Checked);
 
         var menu = new ContextMenuStrip();
-        menu.Items.Add(new ToolStripMenuItem($"{AgentApi.AppName} — porta {port}") { Enabled = false });
+        menu.Items.Add(new ToolStripMenuItem($"{AgentApi.AppName} {Updater.CurrentVersionText} — porta {port}") { Enabled = false });
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_autoStart);
         menu.Items.Add("Abrir pasta de logs", null, (_, _) => Open(Log.Directory));
         menu.Items.Add("Abrir configuração (agent.config.json)", null, (_, _) => Open(AgentConfig.ConfigPath));
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add("Atualizar", null, async (_, _) => await UpdateAsync());
+        menu.Items.Add("Sobre", null, (_, _) => ShowAbout());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Reiniciar o agente", null, (_, _) => Restart());
         menu.Items.Add("Sair", null, (_, _) => Exit());
 
         _icon = new NotifyIcon
         {
-            Icon = LoadIcon(),
+            Icon = _appIcon,
             Text = $"{AgentApi.AppName} (porta {port})",
             ContextMenuStrip = menu,
             Visible = true,
@@ -47,6 +56,53 @@ public sealed class TrayApp : ApplicationContext
             AgentApi.AppName,
             $"Agente de impressão ativo na porta {port}. Ele inicia com o Windows (dá para desativar no ícone da bandeja).",
             ToolTipIcon.Info);
+    }
+
+    private void ShowAbout()
+    {
+        using var form = new AboutForm(_config, _appIcon);
+        form.ShowDialog();
+    }
+
+    /// <summary>Procura uma versão nova no GitHub e, se o usuário confirmar, baixa e troca o programa.</summary>
+    private async Task UpdateAsync()
+    {
+        if (_updating) return;
+        _updating = true;
+
+        try
+        {
+            var update = await Updater.CheckAsync(_config);
+
+            if (update is null)
+            {
+                MessageBox.Show($"Você já está na versão mais recente ({Updater.CurrentVersionText}).", AgentApi.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var notes = string.IsNullOrWhiteSpace(update.Notes) ? string.Empty : $"\n\n{update.Notes.Trim()}";
+            var answer = MessageBox.Show(
+                $"Há uma versão nova: {update.Version} (instalada: {Updater.CurrentVersionText}).{notes}\n\nBaixar e atualizar agora? O agente será reiniciado.",
+                AgentApi.AppName,
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (answer != DialogResult.Yes) return;
+
+            _icon.ShowBalloonTip(4000, AgentApi.AppName, "Baixando a atualização...", ToolTipIcon.Info);
+            Log.Info($"Atualizando para {update.Version} ({update.AssetName}).");
+
+            await Updater.DownloadAndInstallAsync(_config, update, Shutdown);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Falha ao atualizar: {ex.Message}");
+            MessageBox.Show($"Não foi possível atualizar.\n\n{ex.Message}", AgentApi.AppName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            _updating = false;
+        }
     }
 
     private static void Open(string path)
